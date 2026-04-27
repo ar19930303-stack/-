@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Семейная доска</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -12,6 +17,47 @@
       background: #fdf6ee;
       min-height: 100vh;
       color: #333;
+    }
+
+    /* ── Connecting overlay ── */
+    #connectingOverlay {
+      position: fixed; inset: 0;
+      background: #fdf6ee;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; z-index: 999;
+      transition: opacity 0.4s;
+    }
+    #connectingOverlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #ffc9a0;
+      border-top-color: #ff7f50;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #connectingOverlay p { color: #aaa; font-size: 1rem; }
+
+    /* ── Setup Banner ── */
+    #setupBanner {
+      display: none;
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 12px;
+      margin: 16px 24px;
+      padding: 16px 20px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #555;
+    }
+    #setupBanner strong { color: #333; }
+    #setupBanner code {
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: #c7254e;
     }
 
     header {
@@ -23,9 +69,23 @@
       justify-content: space-between;
       box-shadow: 0 2px 10px rgba(0,0,0,0.15);
     }
-
     header h1 { font-size: 1.8rem; letter-spacing: 1px; }
-    header span { font-size: 2rem; }
+
+    .online-dot {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.85rem; opacity: 0.9;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74,222,128,0.3);
+      animation: pulse 2s infinite;
+    }
+    .dot.offline { background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,0.3); animation: none; }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(74,222,128,0.3); }
+      50% { box-shadow: 0 0 0 6px rgba(74,222,128,0.1); }
+    }
 
     .toolbar {
       display: flex;
@@ -46,18 +106,10 @@
       background: white;
       color: #333;
     }
-
-    .toolbar select:focus, .toolbar input[type="text"]:focus {
-      border-color: #ff7f50;
-    }
-
+    .toolbar select:focus, .toolbar input[type="text"]:focus { border-color: #ff7f50; }
     .toolbar input[type="text"] { flex: 1; min-width: 200px; }
 
-    .tag-toggle {
-      display: flex;
-      gap: 6px;
-    }
-
+    .tag-toggle { display: flex; gap: 6px; }
     .tag-btn {
       padding: 8px 18px;
       border: 2px solid;
@@ -67,11 +119,10 @@
       font-weight: 600;
       transition: all 0.2s;
     }
-
     .tag-btn.wish { border-color: #f9a8d4; color: #be185d; background: white; }
-    .tag-btn.wish.active { background: #f9a8d4; color: #be185d; }
+    .tag-btn.wish.active { background: #f9a8d4; }
     .tag-btn.plan { border-color: #93c5fd; color: #1d4ed8; background: white; }
-    .tag-btn.plan.active { background: #93c5fd; color: #1d4ed8; }
+    .tag-btn.plan.active { background: #93c5fd; }
 
     .add-btn {
       padding: 9px 22px;
@@ -85,6 +136,7 @@
       transition: background 0.2s;
     }
     .add-btn:hover { background: #e8623a; }
+    .add-btn:disabled { background: #ccc; cursor: not-allowed; }
 
     .manage-members-btn {
       padding: 9px 16px;
@@ -106,7 +158,6 @@
       flex-wrap: wrap;
       align-items: center;
     }
-
     .filters span { font-size: 0.85rem; color: #888; font-weight: 600; text-transform: uppercase; }
 
     .filter-btn {
@@ -134,16 +185,13 @@
       padding: 18px;
       box-shadow: 0 2px 12px rgba(0,0,0,0.07);
       border-left: 5px solid;
-      position: relative;
       transition: transform 0.15s, box-shadow 0.15s;
       animation: fadeIn 0.3s ease;
     }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-
     .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.11); }
     .card.done { opacity: 0.55; }
     .card.done .card-text { text-decoration: line-through; color: #aaa; }
@@ -154,117 +202,67 @@
       align-items: flex-start;
       margin-bottom: 10px;
     }
-
-    .card-author {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .card-author { display: flex; align-items: center; gap: 8px; }
     .avatar {
-      width: 32px;
-      height: 32px;
+      width: 32px; height: 32px;
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      color: white;
-      font-weight: 700;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: white; font-weight: 700; flex-shrink: 0;
     }
-
     .author-name { font-size: 0.85rem; font-weight: 700; color: #555; }
 
     .card-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 12px;
+      text-transform: uppercase; letter-spacing: 0.5px;
     }
-
     .badge-wish { background: #fce7f3; color: #be185d; }
     .badge-plan { background: #dbeafe; color: #1d4ed8; }
 
-    .card-text {
-      font-size: 1rem;
-      line-height: 1.5;
-      color: #333;
-      margin-bottom: 14px;
-    }
+    .card-text { font-size: 1rem; line-height: 1.5; color: #333; margin-bottom: 14px; }
 
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
     .card-date { font-size: 0.78rem; color: #bbb; }
-
     .card-actions { display: flex; gap: 8px; }
-
     .icon-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 1.1rem;
-      padding: 2px 5px;
-      border-radius: 6px;
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; padding: 2px 5px; border-radius: 6px;
       transition: background 0.15s;
     }
     .icon-btn:hover { background: #f5f5f5; }
 
     .empty-state {
       grid-column: 1 / -1;
-      text-align: center;
-      padding: 60px 20px;
-      color: #ccc;
+      text-align: center; padding: 60px 20px; color: #ccc;
     }
     .empty-state .emoji { font-size: 4rem; margin-bottom: 12px; }
     .empty-state p { font-size: 1.1rem; }
 
     /* Modal */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
+      display: none; position: fixed; inset: 0;
       background: rgba(0,0,0,0.4);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
+      z-index: 100; align-items: center; justify-content: center;
     }
     .modal-overlay.open { display: flex; }
 
     .modal {
-      background: white;
-      border-radius: 20px;
-      padding: 28px;
-      width: 90%;
-      max-width: 420px;
+      background: white; border-radius: 20px;
+      padding: 28px; width: 90%; max-width: 420px;
       box-shadow: 0 10px 40px rgba(0,0,0,0.2);
       animation: slideUp 0.25s ease;
     }
-
     @keyframes slideUp {
       from { transform: translateY(30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      to   { transform: translateY(0); opacity: 1; }
     }
 
     .modal h2 { font-size: 1.3rem; margin-bottom: 20px; color: #333; }
-
     .member-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-
     .member-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #fdf6ee;
-      border-radius: 12px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; background: #fdf6ee; border-radius: 12px;
     }
-
     .member-item .avatar { width: 36px; height: 36px; font-size: 1.1rem; }
     .member-item span { flex: 1; font-weight: 600; }
     .member-item .del-member {
@@ -273,56 +271,38 @@
     }
     .member-item .del-member:hover { background: #fee2e2; }
 
-    .add-member-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
+    .add-member-row { display: flex; gap: 8px; margin-bottom: 8px; }
     .add-member-row input {
-      flex: 1;
-      padding: 9px 14px;
-      border: 2px solid #ffc9a0;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      outline: none;
+      flex: 1; padding: 9px 14px;
+      border: 2px solid #ffc9a0; border-radius: 12px;
+      font-size: 0.95rem; outline: none;
     }
     .add-member-row input:focus { border-color: #ff7f50; }
 
     .emoji-pick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
     .emoji-opt {
-      font-size: 1.5rem;
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 8px;
-      border: 2px solid transparent;
+      font-size: 1.5rem; cursor: pointer; padding: 4px;
+      border-radius: 8px; border: 2px solid transparent;
       transition: border-color 0.15s;
     }
     .emoji-opt.selected { border-color: #ff7f50; background: #fff5f0; }
 
     .color-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .color-opt {
-      width: 28px; height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 3px solid transparent;
-      transition: border-color 0.15s;
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      border: 3px solid transparent; transition: border-color 0.15s;
     }
     .color-opt.selected { border-color: #333; }
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
     .modal-footer button {
-      padding: 9px 20px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
+      padding: 9px 20px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; border: none;
     }
     .btn-cancel { background: #f5f5f5; color: #666; }
-    .btn-save { background: #ff7f50; color: white; }
+    .btn-save   { background: #ff7f50; color: white; }
     .btn-cancel:hover { background: #eee; }
-    .btn-save:hover { background: #e8623a; }
+    .btn-save:hover   { background: #e8623a; }
 
     @media (max-width: 600px) {
       header h1 { font-size: 1.3rem; }
@@ -332,31 +312,44 @@
 </head>
 <body>
 
+<!-- Connecting overlay -->
+<div id="connectingOverlay">
+  <div class="spinner"></div>
+  <p>Подключение...</p>
+</div>
+
+<!-- Setup hint (shown only when config not filled in) -->
+<div id="setupBanner">
+  ⚙️ <strong>Нужно добавить Firebase-конфиг.</strong>
+  Открой файл <code>index.html</code> в блокноте, найди секцию
+  <code>FIREBASE CONFIG</code> и замени значения на свои из Firebase Console.
+</div>
+
 <header>
   <h1>🏠 Семейная доска</h1>
-  <span>✨</span>
+  <div class="online-dot">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">онлайн</span>
+  </div>
 </header>
 
 <div class="toolbar">
   <select id="authorSelect"></select>
-
   <input type="text" id="textInput" placeholder="Напишите желание или план..." maxlength="200" />
-
   <div class="tag-toggle">
     <button class="tag-btn wish active" id="tagWish" onclick="setTag('wish')">💗 Хотелка</button>
-    <button class="tag-btn plan" id="tagPlan" onclick="setTag('plan')">📋 План</button>
+    <button class="tag-btn plan"        id="tagPlan" onclick="setTag('plan')">📋 План</button>
   </div>
-
-  <button class="add-btn" onclick="addCard()">+ Добавить</button>
+  <button class="add-btn" id="addBtn" onclick="addCard()">+ Добавить</button>
   <button class="manage-members-btn" onclick="openMembersModal()">👥 Участники</button>
 </div>
 
 <div class="filters">
   <span>Фильтр:</span>
-  <button class="filter-btn active" onclick="setFilter('all', this)">Все</button>
-  <button class="filter-btn" onclick="setFilter('wish', this)">💗 Хотелки</button>
-  <button class="filter-btn" onclick="setFilter('plan', this)">📋 Планы</button>
-  <button class="filter-btn" onclick="setFilter('done', this)">✅ Выполненные</button>
+  <button class="filter-btn active" onclick="setFilter('all',  this)">Все</button>
+  <button class="filter-btn"        onclick="setFilter('wish', this)">💗 Хотелки</button>
+  <button class="filter-btn"        onclick="setFilter('plan', this)">📋 Планы</button>
+  <button class="filter-btn"        onclick="setFilter('done', this)">✅ Выполненные</button>
 </div>
 
 <div class="board" id="board"></div>
@@ -366,219 +359,289 @@
   <div class="modal">
     <h2>👥 Участники семьи</h2>
     <div class="member-list" id="memberList"></div>
-
-    <div style="font-size:0.85rem;color:#888;margin-bottom:8px;font-weight:600;">Добавить участника</div>
-
+    <div style="font-size:.85rem;color:#888;margin-bottom:8px;font-weight:600;">Добавить участника</div>
     <div class="add-member-row">
       <input type="text" id="newMemberName" placeholder="Имя" maxlength="20" />
     </div>
-
-    <div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Эмодзи:</div>
+    <div style="font-size:.8rem;color:#aaa;margin-bottom:6px;">Эмодзи:</div>
     <div class="emoji-pick" id="emojiPick"></div>
-
-    <div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Цвет:</div>
+    <div style="font-size:.8rem;color:#aaa;margin-bottom:6px;">Цвет:</div>
     <div class="color-pick" id="colorPick"></div>
-
     <div class="modal-footer">
       <button class="btn-cancel" onclick="closeMembersModal()">Закрыть</button>
-      <button class="btn-save" onclick="addMember()">Добавить</button>
+      <button class="btn-save"   onclick="addMember()">Добавить</button>
     </div>
   </div>
 </div>
 
 <script>
-  const EMOJIS = ['👩','👨','👧','👦','👶','👴','👵','🧑','🐱','🐶','🌟','🦊'];
-  const COLORS = ['#ff7f50','#f472b6','#60a5fa','#34d399','#a78bfa','#fbbf24','#f87171','#2dd4bf'];
+// ═══════════════════════════════════════════════
+//  FIREBASE CONFIG — замени на свои значения!
+// ═══════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "ВСТАВЬ_СЮДА",
+  authDomain:        "ВСТАВЬ_СЮДА",
+  databaseURL:       "ВСТАВЬ_СЮДА",
+  projectId:         "ВСТАВЬ_СЮДА",
+  storageBucket:     "ВСТАВЬ_СЮДА",
+  messagingSenderId: "ВСТАВЬ_СЮДА",
+  appId:             "ВСТАВЬ_СЮДА"
+};
+// ═══════════════════════════════════════════════
 
-  let selectedEmoji = EMOJIS[0];
-  let selectedColor = COLORS[0];
-  let selectedTag = 'wish';
-  let activeFilter = 'all';
+const CONFIG_FILLED = firebaseConfig.apiKey !== "ВСТАВЬ_СЮДА";
 
-  // --- State ---
-  let members = JSON.parse(localStorage.getItem('fm_members') || 'null') || [
-    { id: 1, name: 'Мама', emoji: '👩', color: '#f472b6' },
-    { id: 2, name: 'Папа', emoji: '👨', color: '#60a5fa' },
-    { id: 3, name: 'Ребёнок', emoji: '👧', color: '#34d399' },
-  ];
+const EMOJIS = ['👩','👨','👧','👦','👶','👴','👵','🧑','🐱','🐶','🌟','🦊'];
+const COLORS = ['#ff7f50','#f472b6','#60a5fa','#34d399','#a78bfa','#fbbf24','#f87171','#2dd4bf'];
 
-  let cards = JSON.parse(localStorage.getItem('fm_cards') || '[]');
+const DEFAULT_MEMBERS = [
+  { id: 'm1', name: 'Мама',    emoji: '👩', color: '#f472b6' },
+  { id: 'm2', name: 'Папа',    emoji: '👨', color: '#60a5fa' },
+  { id: 'm3', name: 'Ребёнок', emoji: '👧', color: '#34d399' },
+];
 
-  function save() {
-    localStorage.setItem('fm_members', JSON.stringify(members));
-    localStorage.setItem('fm_cards', JSON.stringify(cards));
-  }
+let members = [];
+let cards   = [];
+let selectedEmoji = EMOJIS[0];
+let selectedColor = COLORS[0];
+let selectedTag   = 'wish';
+let activeFilter  = 'all';
+let db, membersRef, cardsRef;
 
-  // --- Render ---
-  function renderAuthorSelect() {
-    const sel = document.getElementById('authorSelect');
-    const cur = sel.value;
-    sel.innerHTML = members.map(m =>
-      `<option value="${m.id}">${m.emoji} ${m.name}</option>`
-    ).join('');
-    if (cur && members.find(m => m.id == cur)) sel.value = cur;
-  }
-
-  function renderBoard() {
-    const board = document.getElementById('board');
-    let filtered = cards.slice().reverse();
-
-    if (activeFilter === 'wish') filtered = filtered.filter(c => c.tag === 'wish' && !c.done);
-    else if (activeFilter === 'plan') filtered = filtered.filter(c => c.tag === 'plan' && !c.done);
-    else if (activeFilter === 'done') filtered = filtered.filter(c => c.done);
-    else filtered = filtered.filter(c => !c.done).concat(filtered.filter(c => c.done));
-
-    if (filtered.length === 0) {
-      board.innerHTML = `<div class="empty-state"><div class="emoji">🌈</div><p>Пока пусто — добавьте первую запись!</p></div>`;
-      return;
-    }
-
-    board.innerHTML = filtered.map(card => {
-      const member = members.find(m => m.id === card.authorId);
-      if (!member) return '';
-      const badgeClass = card.tag === 'wish' ? 'badge-wish' : 'badge-plan';
-      const badgeLabel = card.tag === 'wish' ? '💗 Хотелка' : '📋 План';
-      const doneClass = card.done ? 'done' : '';
-      const date = new Date(card.createdAt).toLocaleDateString('ru-RU', { day:'numeric', month:'short' });
-      return `
-        <div class="card ${doneClass}" style="border-left-color:${member.color}">
-          <div class="card-top">
-            <div class="card-author">
-              <div class="avatar" style="background:${member.color}">${member.emoji}</div>
-              <span class="author-name">${member.name}</span>
-            </div>
-            <span class="card-badge ${badgeClass}">${badgeLabel}</span>
-          </div>
-          <div class="card-text">${escHtml(card.text)}</div>
-          <div class="card-footer">
-            <span class="card-date">${date}</span>
-            <div class="card-actions">
-              <button class="icon-btn" title="${card.done ? 'Вернуть' : 'Выполнено'}" onclick="toggleDone(${card.id})">${card.done ? '↩️' : '✅'}</button>
-              <button class="icon-btn" title="Удалить" onclick="deleteCard(${card.id})">🗑️</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderMemberList() {
-    const list = document.getElementById('memberList');
-    list.innerHTML = members.map(m => `
-      <div class="member-item">
-        <div class="avatar" style="background:${m.color}">${m.emoji}</div>
-        <span>${m.name}</span>
-        <button class="del-member" onclick="deleteMember(${m.id})" title="Удалить">✕</button>
-      </div>
-    `).join('');
-  }
-
-  function renderEmojiPick() {
-    document.getElementById('emojiPick').innerHTML = EMOJIS.map(e =>
-      `<span class="emoji-opt${e === selectedEmoji ? ' selected' : ''}" onclick="pickEmoji('${e}')">${e}</span>`
-    ).join('');
-  }
-
-  function renderColorPick() {
-    document.getElementById('colorPick').innerHTML = COLORS.map(c =>
-      `<span class="color-opt${c === selectedColor ? ' selected' : ''}" style="background:${c}" onclick="pickColor('${c}')"></span>`
-    ).join('');
-  }
-
-  // --- Actions ---
-  function setTag(tag) {
-    selectedTag = tag;
-    document.getElementById('tagWish').classList.toggle('active', tag === 'wish');
-    document.getElementById('tagPlan').classList.toggle('active', tag === 'plan');
-  }
-
-  function setFilter(f, btn) {
-    activeFilter = f;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderBoard();
-  }
-
-  function addCard() {
-    const text = document.getElementById('textInput').value.trim();
-    if (!text) { document.getElementById('textInput').focus(); return; }
-    const authorId = parseInt(document.getElementById('authorSelect').value);
-    cards.push({ id: Date.now(), authorId, tag: selectedTag, text, done: false, createdAt: new Date().toISOString() });
-    document.getElementById('textInput').value = '';
-    save();
-    renderBoard();
-  }
-
-  function toggleDone(id) {
-    const card = cards.find(c => c.id === id);
-    if (card) { card.done = !card.done; save(); renderBoard(); }
-  }
-
-  function deleteCard(id) {
-    if (!confirm('Удалить эту запись?')) return;
-    cards = cards.filter(c => c.id !== id);
-    save();
-    renderBoard();
-  }
-
-  function openMembersModal() {
-    renderMemberList();
-    renderEmojiPick();
-    renderColorPick();
-    document.getElementById('newMemberName').value = '';
-    document.getElementById('membersModal').classList.add('open');
-  }
-
-  function closeMembersModal() {
-    document.getElementById('membersModal').classList.remove('open');
-  }
-
-  function addMember() {
-    const name = document.getElementById('newMemberName').value.trim();
-    if (!name) { document.getElementById('newMemberName').focus(); return; }
-    members.push({ id: Date.now(), name, emoji: selectedEmoji, color: selectedColor });
-    save();
-    renderMemberList();
-    renderAuthorSelect();
-    document.getElementById('newMemberName').value = '';
-  }
-
-  function deleteMember(id) {
-    if (members.length <= 1) { alert('Должен остаться хотя бы один участник.'); return; }
-    if (!confirm('Удалить участника? Его записи останутся.')) return;
-    members = members.filter(m => m.id !== id);
-    save();
-    renderMemberList();
-    renderAuthorSelect();
-  }
-
-  function pickEmoji(e) {
-    selectedEmoji = e;
-    renderEmojiPick();
-  }
-
-  function pickColor(c) {
-    selectedColor = c;
-    renderColorPick();
-  }
-
-  function escHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  // Enter to add
-  document.getElementById('textInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') addCard();
-  });
-
-  // Close modal on overlay click
-  document.getElementById('membersModal').addEventListener('click', e => {
-    if (e.target === document.getElementById('membersModal')) closeMembersModal();
-  });
-
-  // Init
+// ── Init ──────────────────────────────────────
+if (!CONFIG_FILLED) {
+  document.getElementById('connectingOverlay').classList.add('hidden');
+  document.getElementById('setupBanner').style.display = 'block';
+  members = DEFAULT_MEMBERS;
+  cards   = JSON.parse(localStorage.getItem('fm_cards') || '[]');
   renderAuthorSelect();
   renderBoard();
+} else {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  membersRef = db.ref('board/members');
+  cardsRef   = db.ref('board/cards');
+
+  // Connection state
+  db.ref('.info/connected').on('value', snap => {
+    const online = snap.val() === true;
+    document.getElementById('statusDot').className  = 'dot' + (online ? '' : ' offline');
+    document.getElementById('statusText').textContent = online ? 'онлайн' : 'офлайн';
+  });
+
+  // Load members
+  membersRef.on('value', snap => {
+    const val = snap.val();
+    if (val) {
+      members = Object.values(val);
+    } else {
+      members = DEFAULT_MEMBERS;
+      DEFAULT_MEMBERS.forEach(m => membersRef.child(m.id).set(m));
+    }
+    renderAuthorSelect();
+    renderBoard();
+    hideOverlay();
+  });
+
+  // Load cards (real-time)
+  cardsRef.on('value', snap => {
+    const val = snap.val();
+    cards = val ? Object.values(val) : [];
+    renderBoard();
+    hideOverlay();
+  });
+}
+
+function hideOverlay() {
+  document.getElementById('connectingOverlay').classList.add('hidden');
+}
+
+// ── Save helpers ──────────────────────────────
+function saveMembers() {
+  if (!CONFIG_FILLED) return;
+  const obj = {};
+  members.forEach(m => { obj[m.id] = m; });
+  membersRef.set(obj);
+}
+
+function saveCard(card) {
+  if (!CONFIG_FILLED) {
+    cards.push(card);
+    localStorage.setItem('fm_cards', JSON.stringify(cards));
+    renderBoard();
+    return;
+  }
+  cardsRef.child(String(card.id)).set(card);
+}
+
+function updateCard(card) {
+  if (!CONFIG_FILLED) {
+    const i = cards.findIndex(c => c.id === card.id);
+    if (i >= 0) cards[i] = card;
+    localStorage.setItem('fm_cards', JSON.stringify(cards));
+    renderBoard();
+    return;
+  }
+  cardsRef.child(String(card.id)).set(card);
+}
+
+function removeCard(id) {
+  if (!CONFIG_FILLED) {
+    cards = cards.filter(c => c.id !== id);
+    localStorage.setItem('fm_cards', JSON.stringify(cards));
+    renderBoard();
+    return;
+  }
+  cardsRef.child(String(id)).remove();
+}
+
+// ── Render ────────────────────────────────────
+function renderAuthorSelect() {
+  const sel = document.getElementById('authorSelect');
+  const cur = sel.value;
+  sel.innerHTML = members.map(m =>
+    `<option value="${m.id}">${m.emoji} ${m.name}</option>`
+  ).join('');
+  if (cur && members.find(m => m.id == cur)) sel.value = cur;
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  let list = cards.slice().sort((a,b) => b.createdAt - a.createdAt);
+
+  if (activeFilter === 'wish') list = list.filter(c => c.tag === 'wish' && !c.done);
+  else if (activeFilter === 'plan') list = list.filter(c => c.tag === 'plan' && !c.done);
+  else if (activeFilter === 'done') list = list.filter(c => c.done);
+  else list = list.filter(c => !c.done).concat(list.filter(c => c.done));
+
+  if (list.length === 0) {
+    board.innerHTML = `<div class="empty-state"><div class="emoji">🌈</div><p>Пока пусто — добавьте первую запись!</p></div>`;
+    return;
+  }
+
+  board.innerHTML = list.map(card => {
+    const m = members.find(m => m.id == card.authorId);
+    if (!m) return '';
+    const badgeClass = card.tag === 'wish' ? 'badge-wish' : 'badge-plan';
+    const badgeLabel = card.tag === 'wish' ? '💗 Хотелка' : '📋 План';
+    const doneClass  = card.done ? 'done' : '';
+    const date = new Date(card.createdAt).toLocaleDateString('ru-RU', { day:'numeric', month:'short' });
+    return `
+      <div class="card ${doneClass}" style="border-left-color:${m.color}">
+        <div class="card-top">
+          <div class="card-author">
+            <div class="avatar" style="background:${m.color}">${m.emoji}</div>
+            <span class="author-name">${m.name}</span>
+          </div>
+          <span class="card-badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+        <div class="card-text">${esc(card.text)}</div>
+        <div class="card-footer">
+          <span class="card-date">${date}</span>
+          <div class="card-actions">
+            <button class="icon-btn" title="${card.done ? 'Вернуть' : 'Выполнено'}"
+              onclick="toggleDone('${card.id}')">${card.done ? '↩️' : '✅'}</button>
+            <button class="icon-btn" title="Удалить"
+              onclick="deleteCard('${card.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderMemberList() {
+  document.getElementById('memberList').innerHTML = members.map(m => `
+    <div class="member-item">
+      <div class="avatar" style="background:${m.color}">${m.emoji}</div>
+      <span>${m.name}</span>
+      <button class="del-member" onclick="deleteMember('${m.id}')" title="Удалить">✕</button>
+    </div>`).join('');
+}
+
+function renderEmojiPick() {
+  document.getElementById('emojiPick').innerHTML = EMOJIS.map(e =>
+    `<span class="emoji-opt${e===selectedEmoji?' selected':''}" onclick="pickEmoji('${e}')">${e}</span>`
+  ).join('');
+}
+
+function renderColorPick() {
+  document.getElementById('colorPick').innerHTML = COLORS.map(c =>
+    `<span class="color-opt${c===selectedColor?' selected':''}" style="background:${c}" onclick="pickColor('${c}')"></span>`
+  ).join('');
+}
+
+// ── Actions ───────────────────────────────────
+function setTag(tag) {
+  selectedTag = tag;
+  document.getElementById('tagWish').classList.toggle('active', tag === 'wish');
+  document.getElementById('tagPlan').classList.toggle('active', tag === 'plan');
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+}
+
+function addCard() {
+  const text = document.getElementById('textInput').value.trim();
+  if (!text) { document.getElementById('textInput').focus(); return; }
+  const authorId = document.getElementById('authorSelect').value;
+  saveCard({ id: Date.now(), authorId, tag: selectedTag, text, done: false, createdAt: Date.now() });
+  document.getElementById('textInput').value = '';
+}
+
+function toggleDone(id) {
+  const card = cards.find(c => String(c.id) === String(id));
+  if (card) updateCard({ ...card, done: !card.done });
+}
+
+function deleteCard(id) {
+  if (!confirm('Удалить эту запись?')) return;
+  removeCard(id);
+}
+
+function openMembersModal() {
+  renderMemberList(); renderEmojiPick(); renderColorPick();
+  document.getElementById('newMemberName').value = '';
+  document.getElementById('membersModal').classList.add('open');
+}
+
+function closeMembersModal() {
+  document.getElementById('membersModal').classList.remove('open');
+}
+
+function addMember() {
+  const name = document.getElementById('newMemberName').value.trim();
+  if (!name) { document.getElementById('newMemberName').focus(); return; }
+  const m = { id: 'm' + Date.now(), name, emoji: selectedEmoji, color: selectedColor };
+  members.push(m);
+  saveMembers();
+  renderMemberList(); renderAuthorSelect();
+  document.getElementById('newMemberName').value = '';
+}
+
+function deleteMember(id) {
+  if (members.length <= 1) { alert('Должен остаться хотя бы один участник.'); return; }
+  if (!confirm('Удалить участника? Его записи останутся.')) return;
+  members = members.filter(m => m.id !== id);
+  saveMembers();
+  renderMemberList(); renderAuthorSelect();
+}
+
+function pickEmoji(e) { selectedEmoji = e; renderEmojiPick(); }
+function pickColor(c) { selectedColor = c; renderColorPick(); }
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('textInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCard();
+});
+document.getElementById('membersModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('membersModal')) closeMembersModal();
+});
 </script>
 </body>
 </html>
