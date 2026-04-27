@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background: #fff;
+  }
+
+  /* ── Each .slide is one A4-landscape page ── */
+  .slide {
+    width: 297mm;
+    height: 210mm;
+    page-break-after: always;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide:last-child { page-break-after: avoid; }
+
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  @media print {
+    body { background: #fff; }
+    .slide { page-break-after: always; }
+  }
+
+  /* ── PALETTE ── */
+  :root {
+    --blue:   #3b82f6;
+    --pink:   #ec4899;
+    --green:  #10b981;
+    --purple: #8b5cf6;
+    --amber:  #f59e0b;
+    --dark:   #0f172a;
+    --card:   #f1f5f9;
+    --muted:  #64748b;
+  }
+
+  /* ──────────────────────────────────────────
+     SLIDE 1 — COVER
+  ────────────────────────────────────────── */
+  .s-cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+  }
+  .s-cover .emoji { font-size: 64px; margin-bottom: 16px; }
+  .s-cover h1 {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+  .s-cover h1 span {
+    background: linear-gradient(135deg, #60a5fa, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .s-cover .sub {
+    font-size: 17px;
+    color: #94a3b8;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+  .s-cover .tag {
+    margin-top: 28px;
+    display: inline-flex;
+    gap: 20px;
+  }
+  .s-cover .tag span {
+    padding: 6px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .t-blue   { background: rgba(96,165,250,.2); color: #93c5fd; }
+  .t-pink   { background: rgba(236,72,153,.2);  color: #f9a8d4; }
+  .t-green  { background: rgba(16,185,129,.2);  color: #6ee7b7; }
+
+  /* ── slide layout helpers ── */
+  .s-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 36px 52px;
+    background: #fff;
+  }
+  .s-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 52px 0;
+    background: #fff;
+  }
+  .step-circle {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff;
+    font-weight: 900;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .s-header h2 { font-size: 22px; font-weight: 800; color: var(--dark); }
+  .s-header .label {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* bottom stripe */
+  .stripe {
+    height: 6px;
+    background: linear-gradient(90deg, var(--blue), var(--pink), var(--purple));
+  }
+
+  /* two-col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* card */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .card h3 { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .card p  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .card .icon { font-size: 26px; margin-bottom: 8px; display: block; }
+
+  /* mockup UI */
+  .mockup {
+    background: #0f172a;
+    border-radius: 14px;
+    padding: 16px;
+    color: #e2e8f0;
+    font-size: 12px;
+  }
+  .mockup-bar {
+    display: flex; gap: 6px; align-items: center; margin-bottom: 12px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dr { background: #ff5f57; } .dy { background: #febc2e; } .dg { background: #28c840; }
+  .mockup-title { color: #94a3b8; font-size: 11px; margin-left: 6px; font-weight: 600; }
+  .m-online {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(16,185,129,.2);
+    color: #6ee7b7;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .m-online::before {
+    content:''; display:block; width:5px; height:5px;
+    border-radius:50%; background:#10b981;
+  }
+  .m-entry {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px;
+    background: rgba(255,255,255,.05);
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .m-entry:last-child { margin-bottom: 0; }
+  .m-av { font-size: 16px; }
+  .m-info { flex: 1; }
+  .m-name { font-size: 10px; color: #64748b; }
+  .m-text { font-size: 11px; }
+  .m-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 99px;
+  }
+  .tg-w { background: rgba(236,72,153,.2); color: #f9a8d4; }
+  .tg-p { background: rgba(96,165,250,.2); color: #93c5fd; }
+  .tg-d { background: rgba(16,185,129,.2); color: #6ee7b7; }
+
+  /* step list */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step-row { display: flex; gap: 14px; align-items: flex-start; }
+  .step-row .num {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-row h3 { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 2px; }
+  .step-row p  { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+  /* check list */
+  .check { display: flex; flex-direction: column; gap: 10px; }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; }
+  .check-row .ch {
+    flex-shrink: 0;
+    width: 20px; height: 20px; border-radius: 6px;
+    background: rgba(16,185,129,.2);
+    color: #10b981;
+    font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .check-row p { font-size: 13px; color: #334155; line-height: 1.4; }
+
+  /* filter buttons row */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .fbtn {
+    padding: 5px 14px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  .fb-all    { background: #1e293b; color: #e2e8f0; }
+  .fb-wish   { background: rgba(236,72,153,.2); color: #ec4899; }
+  .fb-plan   { background: rgba(96,165,250,.2);  color: #3b82f6; }
+  .fb-done   { background: rgba(16,185,129,.2);  color: #10b981; }
+
+  /* member pills */
+  .members { display: flex; gap: 10px; flex-wrap: wrap; }
+  .mpill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 12px;
+    background: var(--card);
+    font-size: 13px; font-weight: 600; color: var(--dark);
+  }
+  .mpill .av { font-size: 22px; }
+
+  /* stats */
+  .stats { display: flex; gap: 24px; margin-top: 8px; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 32px; font-weight: 900; color: var(--blue); }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SLIDE 8 — FINAL ── */
+  .s-final {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+  }
+  .s-final h2 { font-size: 32px; font-weight: 900; margin-bottom: 12px; }
+  .s-final h2 span {
+    background: linear-gradient(135deg, #60a5fa, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .s-final p { font-size: 15px; color: #94a3b8; max-width: 420px; margin: 0 auto; line-height: 1.6; }
+  .s-final .emoji-big { font-size: 56px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 1 — ОБЛОЖКА
+══════════════════════════════════════════ -->
+<div class="slide s-cover">
+  <div class="emoji">🏠</div>
+  <h1>Семейная <span>доска</span></h1>
+  <p class="sub">Как пользоваться приложением — пошаговое руководство для всей семьи</p>
+  <div class="tag">
+    <span class="t-blue">Хотелки</span>
+    <span class="t-pink">Планы</span>
+    <span class="t-green">Реальное время</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 2 — ЧТО ЭТО ТАКОЕ
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">?</div>
+    <h2>Что такое Семейная доска</h2>
+    <span class="label">Обзор</span>
+  </div>
+  <div class="s-body">
+    <div class="two-col">
+      <div>
+        <p style="font-size:14px; color:#334155; line-height:1.7; margin-bottom:20px;">
+          <strong>Семейная доска</strong> — это общее цифровое пространство, где каждый член семьи
+          может добавить свою <em>хотелку</em> или <em>план</em>.
+        </p>
+        <p style="font-size:14px; color:#334155; line-height:1.7; margin-bottom:20px;">
+          Все изменения сразу видят все — на любом устройстве. Никаких мессенджеров, стикеров
+          и забытых записок.
+        </p>
+        <div class="check">
+          <div class="check-row"><div class="ch">✓</div><p>Работает в браузере — не нужно ничего скачивать</p></div>
+          <div class="check-row"><div class="ch">✓</div><p>Одна ссылка для всей семьи</p></div>
+          <div class="check-row"><div class="ch">✓</div><p>Обновления в реальном времени</p></div>
+        </div>
+      </div>
+      <div class="mockup">
+        <div class="mockup-bar">
+          <div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
+          <span class="mockup-title">Семейная доска</span>
+          <span class="m-online">онлайн</span>
+        </div>
+        <div class="m-entry">
+          <div class="m-av">👩</div>
+          <div class="m-info">
+            <div class="m-name">Мама</div>
+            <div class="m-text">Новые кроссовки для пробежки</div>
+          </div>
+          <span class="m-tag tg-w">хотелка</span>
+        </div>
+        <div class="m-entry">
+          <div class="m-av">👨</div>
+          <div class="m-info">
+            <div class="m-name">Папа</div>
+            <div class="m-text">Шашлыки в выходные</div>
+          </div>
+          <span class="m-tag tg-p">план</span>
+        </div>
+        <div class="m-entry" style="opacity:.5;">
+          <div class="m-av">👧</div>
+          <div class="m-info">
+            <div class="m-name">Дочка</div>
+            <div class="m-text" style="text-decoration:line-through;">Посмотреть мультик</div>
+          </div>
+          <span class="m-tag tg-d">✓ готово</span>
+        </div>
+        <div class="m-entry">
+          <div class="m-av">👦</div>
+          <div class="m-info">
+            <div class="m-name">Сын</div>
+            <div class="m-text">Игра на день рождения</div>
+          </div>
+          <span class="m-tag tg-w">хотелка</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 3 — ОТКРЫТЬ ПРИЛОЖЕНИЕ
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">1</div>
+    <h2>Открыть приложение</h2>
+    <span class="label">Шаг 1</span>
+  </div>
+  <div class="s-body">
+    <div class="two-col">
+      <div class="steps">
+        <div class="step-row">
+          <div class="num">①</div>
+          <div>
+            <h3>Перейди по ссылке</h3>
+            <p>Открой ссылку на Семейную доску в любом браузере на телефоне или компьютере.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="num">②</div>
+          <div>
+            <h3>Приложение загрузится сразу</h3>
+            <p>Никакой регистрации. Просто открыл — и всё готово к работе.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="num">③</div>
+          <div>
+            <h3>Выбери своё имя</h3>
+            <p>В выпадающем списке выбери, кто ты: Мама, Папа, Дочка, Сын или другой участник.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card">
+          <span class="icon">📱</span>
+          <h3>На телефоне</h3>
+          <p>Работает в Safari, Chrome, Firefox. Можно добавить на главный экран для быстрого доступа.</p>
+        </div>
+        <div class="card">
+          <span class="icon">💻</span>
+          <h3>На компьютере</h3>
+          <p>Любой современный браузер. Открыл вкладку — пользуешься.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 4 — ДОБАВИТЬ ЗАПИСЬ
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">2</div>
+    <h2>Добавить хотелку или план</h2>
+    <span class="label">Шаг 2</span>
+  </div>
+  <div class="s-body">
+    <div class="two-col">
+      <div class="steps">
+        <div class="step-row">
+          <div class="num">①</div>
+          <div>
+            <h3>Выбери себя в списке</h3>
+            <p>Нажми на выпадающий список «Кто добавляет» и выбери своё имя.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="num">②</div>
+          <div>
+            <h3>Напиши текст</h3>
+            <p>Введи своё желание или план в поле. Можно до 200 символов.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="num">③</div>
+          <div>
+            <h3>Выбери тип</h3>
+            <p>Нажми кнопку <strong>«Хотелка»</strong> или <strong>«План»</strong> — в зависимости от того, что это.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="num">④</div>
+          <div>
+            <h3>Запись появится у всех</h3>
+            <p>Сразу же все члены семьи увидят твою запись на своих устройствах.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card" style="border-left: 3px solid #ec4899;">
+          <span class="icon">💝</span>
+          <h3>Хотелка</h3>
+          <p>То, что хочешь получить или иметь. Например: «новые наушники», «поездка на море».</p>
+        </div>
+        <div class="card" style="border-left: 3px solid #3b82f6;">
+          <span class="icon">📋</span>
+          <h3>План</h3>
+          <p>Конкретное дело или событие. Например: «сходить в кино в субботу», «купить продукты».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 5 — ФИЛЬТРЫ И ПРОСМОТР
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">3</div>
+    <h2>Фильтры и просмотр</h2>
+    <span class="label">Шаг 3</span>
+  </div>
+  <div class="s-body">
+    <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+      Используй кнопки фильтра, чтобы видеть только нужные записи:
+    </p>
+    <div class="filters">
+      <span class="fbtn fb-all">Все</span>
+      <span class="fbtn fb-wish">Хотелки</span>
+      <span class="fbtn fb-plan">Планы</span>
+      <span class="fbtn fb-done">Выполненные</span>
+    </div>
+    <div class="three-col" style="margin-top:4px;">
+      <div class="card">
+        <span class="icon">📋</span>
+        <h3>Все</h3>
+        <p>Показывает все записи от всех участников сразу.</p>
+      </div>
+      <div class="card">
+        <span class="icon">💝</span>
+        <h3>Хотелки</h3>
+        <p>Только желания. Удобно при выборе подарка!</p>
+      </div>
+      <div class="card">
+        <span class="icon">📌</span>
+        <h3>Планы</h3>
+        <p>Только конкретные дела и события.</p>
+      </div>
+      <div class="card" style="grid-column:1/3;">
+        <span class="icon">✅</span>
+        <h3>Выполненные</h3>
+        <p>История того, что уже сделано. Приятно видеть прогресс!</p>
+      </div>
+      <div class="card">
+        <span class="icon">🔄</span>
+        <h3>Обновление</h3>
+        <p>Новые записи появляются мгновенно — страницу не нужно перезагружать.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 6 — ОТМЕТИТЬ ВЫПОЛНЕННЫМ / УДАЛИТЬ
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">4</div>
+    <h2>Отметить выполненным и удалить</h2>
+    <span class="label">Шаг 4</span>
+  </div>
+  <div class="s-body">
+    <div class="two-col">
+      <div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+          Управляй записями прямо в списке — один клик решает всё:
+        </p>
+        <div class="steps">
+          <div class="step-row">
+            <div class="num" style="background:linear-gradient(135deg,#10b981,#059669);">✓</div>
+            <div>
+              <h3>Отметить выполненным</h3>
+              <p>Нажми галочку рядом с записью. Она переместится в раздел «Выполненные» и станет зачёркнутой.</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="num" style="background:linear-gradient(135deg,#f59e0b,#d97706);">↩</div>
+            <div>
+              <h3>Отменить выполнение</h3>
+              <p>Нажми снова — и запись вернётся в активный список. Ничего не потеряется.</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="num" style="background:linear-gradient(135deg,#ef4444,#dc2626);">✕</div>
+            <div>
+              <h3>Удалить запись</h3>
+              <p>Нажми кнопку удаления на карточке. Приложение попросит подтверждение — запись исчезнет у всех.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mockup" style="align-self:flex-start;">
+        <div class="mockup-bar">
+          <div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
+          <span class="mockup-title">Управление записью</span>
+        </div>
+        <div class="m-entry">
+          <div class="m-av">👩</div>
+          <div class="m-info">
+            <div class="m-name">Мама</div>
+            <div class="m-text">Новые кроссовки</div>
+          </div>
+          <span style="font-size:16px; cursor:pointer; margin-right:4px;">☑️</span>
+          <span style="font-size:16px; cursor:pointer;">🗑️</span>
+        </div>
+        <div class="m-entry" style="opacity:.55;">
+          <div class="m-av">👨</div>
+          <div class="m-info">
+            <div class="m-name">Папа</div>
+            <div class="m-text" style="text-decoration:line-through; color:#64748b;">Шашлыки</div>
+          </div>
+          <span class="m-tag tg-d">✓</span>
+          <span style="font-size:16px; cursor:pointer; margin-left:6px;">↩</span>
+        </div>
+        <p style="font-size:10px; color:#475569; margin-top:10px; text-align:center;">
+          ☑️ — выполнено &nbsp;|&nbsp; 🗑️ — удалить &nbsp;|&nbsp; ↩ — вернуть
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 7 — УЧАСТНИКИ
+══════════════════════════════════════════ -->
+<div class="slide">
+  <div class="s-header">
+    <div class="step-circle">5</div>
+    <h2>Управление участниками</h2>
+    <span class="label">Шаг 5</span>
+  </div>
+  <div class="s-body">
+    <p style="font-size:13px; color:var(--muted); margin-bottom:20px;">
+      Каждый член семьи — отдельный участник со своим именем, emoji-аватаром и цветом.
+    </p>
+    <div class="members" style="margin-bottom:24px;">
+      <div class="mpill"><span class="av">👩</span>Мама</div>
+      <div class="mpill"><span class="av">👨</span>Папа</div>
+      <div class="mpill"><span class="av">👧</span>Дочка</div>
+      <div class="mpill"><span class="av">👦</span>Сын</div>
+      <div class="mpill" style="border:2px dashed #cbd5e1; background:transparent; color:var(--muted);">
+        <span class="av">➕</span>Добавить
+      </div>
+    </div>
+    <div class="three-col">
+      <div class="card">
+        <span class="icon">✏️</span>
+        <h3>Добавить участника</h3>
+        <p>В настройках укажи имя, выбери emoji и цвет. Участник сразу появится в общем списке.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🎨</span>
+        <h3>Выбор цвета и emoji</h3>
+        <p>8 цветов и 12 emoji-аватаров на выбор. Каждый участник узнаваем с первого взгляда.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🗑️</span>
+        <h3>Удалить участника</h3>
+        <p>Можно убрать участника из списка. Его записи при этом сохранятся на доске.</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SLIDE 8 — ИТОГ / ФИНАЛ
+══════════════════════════════════════════ -->
+<div class="slide s-final">
+  <div class="emoji-big">🏠</div>
+  <h2>Вы готовы к работе с <span>Семейной доской</span></h2>
+  <p>
+    Открыл — выбрал себя — добавил желание или план.<br>
+    Вся семья видит, всё в одном месте, в реальном времени.
+  </p>
+  <div style="display:flex; gap:32px; margin-top:36px; justify-content:center;">
+    <div class="stat">
+      <div class="num" style="font-size:28px; font-weight:900; color:#60a5fa;">1 файл</div>
+      <div class="lbl" style="color:#64748b; font-size:12px;">всё приложение</div>
+    </div>
+    <div class="stat">
+      <div class="num" style="font-size:28px; font-weight:900; color:#ec4899;">0 установок</div>
+      <div class="lbl" style="color:#64748b; font-size:12px;">просто открой браузер</div>
+    </div>
+    <div class="stat">
+      <div class="num" style="font-size:28px; font-weight:900; color:#10b981;">⚡ live</div>
+      <div class="lbl" style="color:#64748b; font-size:12px;">обновления в реальном времени</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
