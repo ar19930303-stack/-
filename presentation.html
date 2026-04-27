@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Семейная доска — Презентация</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink:    #f472b6;
+      --blue:    #60a5fa;
+      --green:   #34d399;
+      --purple:  #a78bfa;
+      --amber:   #fbbf24;
+      --dark:    #0f172a;
+      --darker:  #070e1f;
+      --card:    #1e293b;
+      --muted:   #64748b;
+      --text:    #f1f5f9;
+      --subtext: #94a3b8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--darker);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 56px;
+      background: rgba(7, 14, 31, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    nav .logo { font-weight: 700; font-size: 1rem; letter-spacing: .5px; }
+    nav .links { display: flex; gap: 1.5rem; }
+    nav .links a {
+      color: var(--subtext);
+      text-decoration: none;
+      font-size: .875rem;
+      transition: color .2s;
+    }
+    nav .links a:hover { color: var(--text); }
+
+    /* ── SECTIONS ── */
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 2rem 4rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; width: 100%; }
+
+    /* ── HERO ── */
+    #hero {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%,
+                  rgba(96,165,250,.18) 0%, transparent 70%),
+                  var(--darker);
+      text-align: center;
+      gap: 2rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .35rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(96,165,250,.35);
+      background: rgba(96,165,250,.08);
+      font-size: .8rem;
+      color: var(--blue);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -.5px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--pink) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--subtext);
+      max-width: 580px;
+      margin: 1rem auto 0;
+    }
+    .hero-cta {
+      display: inline-flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.75rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: .95rem;
+      text-decoration: none;
+      cursor: default;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(96,165,250,.35);
+    }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--blue);
+      margin-bottom: 1rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px; height: 2px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-desc {
+      color: var(--subtext);
+      max-width: 600px;
+      margin-bottom: 3rem;
+      font-size: 1.05rem;
+    }
+
+    /* ── PROBLEM ── */
+    #problem { background: var(--dark); }
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .pain-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .pain-icon { font-size: 2rem; margin-bottom: .75rem; }
+    .pain-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; }
+    .pain-card p { color: var(--subtext); font-size: .9rem; }
+
+    /* ── SOLUTION ── */
+    #solution {
+      background: radial-gradient(ellipse 60% 50% at 80% 50%,
+                  rgba(167,139,250,.12) 0%, transparent 65%),
+                  var(--darker);
+    }
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .mockup {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 20px;
+      padding: 1.5rem;
+      font-size: .85rem;
+    }
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .mockup-dots { display: flex; gap: 6px; margin-right: auto; }
+    .entry {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .6rem .75rem;
+      background: rgba(255,255,255,.04);
+      border-radius: 10px;
+      margin-bottom: .5rem;
+    }
+    .entry-avatar { font-size: 1.1rem; }
+    .entry-body { flex: 1; }
+    .entry-name { font-size: .72rem; color: var(--subtext); }
+    .entry-text { font-size: .88rem; }
+    .entry-tag {
+      font-size: .7rem;
+      padding: .15rem .55rem;
+      border-radius: 999px;
+    }
+    .tag-wish { background: rgba(244,114,182,.18); color: var(--pink); }
+    .tag-plan { background: rgba(96,165,250,.18); color: var(--blue); }
+    .tag-done { background: rgba(52,211,153,.18); color: var(--green); }
+    .online-badge {
+      font-size: .72rem;
+      padding: .15rem .6rem;
+      border-radius: 999px;
+      background: rgba(52,211,153,.15);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .online-badge::before {
+      content: '';
+      display: block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    @media (max-width: 640px) {
+      .solution-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── FEATURES ── */
+    #features { background: var(--dark); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: border-color .2s, transform .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity .3s;
+      border-radius: inherit;
+    }
+    .feature-card:hover { transform: translateY(-3px); }
+    .feature-card.c-blue::before  { background: linear-gradient(135deg, rgba(96,165,250,.08), transparent); }
+    .feature-card.c-pink::before  { background: linear-gradient(135deg, rgba(244,114,182,.08), transparent); }
+    .feature-card.c-green::before { background: linear-gradient(135deg, rgba(52,211,153,.08), transparent); }
+    .feature-card.c-purple::before{ background: linear-gradient(135deg, rgba(167,139,250,.08), transparent); }
+    .feature-card.c-amber::before { background: linear-gradient(135deg, rgba(251,191,36,.08), transparent); }
+    .feature-card.c-red::before   { background: linear-gradient(135deg, rgba(248,113,113,.08), transparent); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+    .feature-card p  { color: var(--subtext); font-size: .88rem; }
+
+    /* ── TECH ── */
+    #tech {
+      background: radial-gradient(ellipse 60% 50% at 20% 50%,
+                  rgba(96,165,250,.1) 0%, transparent 65%),
+                  var(--darker);
+    }
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+    }
+    .tech-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 14px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+    .tech-logo { font-size: 2.2rem; margin-bottom: .5rem; }
+    .tech-card h3 { font-size: .95rem; font-weight: 700; }
+    .tech-card p { color: var(--subtext); font-size: .8rem; margin-top: .2rem; }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: var(--dark); }
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; }
+    .step {
+      display: flex;
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: .95rem;
+    }
+    .step-body h3 { font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
+    .step-body p  { color: var(--subtext); font-size: .9rem; }
+
+    /* ── MEMBERS ── */
+    #members {
+      background: radial-gradient(ellipse 70% 50% at 50% 100%,
+                  rgba(244,114,182,.1) 0%, transparent 65%),
+                  var(--darker);
+    }
+    .members-showcase {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .member-card {
+      flex: 1;
+      min-width: 160px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+    }
+    .member-avatar {
+      font-size: 2.5rem;
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto .75rem;
+    }
+    .member-card h3 { font-size: .95rem; font-weight: 700; }
+    .member-card p  { color: var(--subtext); font-size: .82rem; margin-top: .2rem; }
+
+    /* ── CTA ── */
+    #cta {
+      text-align: center;
+      background: radial-gradient(ellipse 80% 60% at 50% 110%,
+                  rgba(96,165,250,.2) 0%, transparent 70%),
+                  var(--dark);
+    }
+    #cta h2 { font-size: clamp(1.8rem, 5vw, 3rem); }
+    #cta p   { color: var(--subtext); max-width: 520px; margin: 1rem auto 2.5rem; font-size: 1.05rem; }
+    .cta-stack { display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; margin-top: 3rem; }
+    .stat-block { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; }
+    .stat-label { color: var(--subtext); font-size: .875rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: .8rem;
+      border-top: 1px solid rgba(255,255,255,.05);
+      background: var(--darker);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      border-radius: 99px;
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <span class="logo">🏠 Семейная доска</span>
+  <div class="links">
+    <a href="#problem">Проблема</a>
+    <a href="#solution">Решение</a>
+    <a href="#features">Функции</a>
+    <a href="#tech">Технологии</a>
+    <a href="#cta">Контакты</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-badge">🚀 Семейный сервис</div>
+    <h1>Общая доска желаний<br>и планов для всей <span class="gradient-text">семьи</span></h1>
+    <p class="hero-sub">
+      Единое пространство, где каждый член семьи видит мечты и задачи остальных —
+      в реальном времени, с любого устройства.
+    </p>
+    <div class="hero-cta">
+      <span class="btn btn-primary">✨ Начать пользоваться</span>
+      <span class="btn btn-secondary">📋 Узнать больше</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROBLEM ── -->
+<section id="problem">
+  <div class="container">
+    <div class="section-label">Проблема</div>
+    <h2>Семья не слышит <span class="gradient-text">друг друга</span></h2>
+    <p class="section-desc">
+      В каждой семье есть желания и планы, о которых никто не знает.
+      Они теряются в переписках, блокнотах и памяти.
+    </p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon">💬</div>
+        <h3>Хотелки теряются</h3>
+        <p>«Я хотела ту сумку» — «Ты никогда не говорила!» Важные пожелания забываются.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">📱</div>
+        <h3>Разные устройства</h3>
+        <p>Мама видит список только на своём телефоне, папа — только на своём.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">🔁</div>
+        <h3>Дубли и путаница</h3>
+        <p>Два человека покупают одно и то же или, наоборот, оба ждут третьего.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">📝</div>
+        <h3>Бумажные списки</h3>
+        <p>Стикеры на холодильнике, заметки в телефоне — всё в разных местах.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SOLUTION ── -->
+<section id="solution">
+  <div class="container">
+    <div class="solution-grid">
+      <div>
+        <div class="section-label">Решение</div>
+        <h2>Одна доска —<br><span class="gradient-text">вся семья</span></h2>
+        <div class="divider"></div>
+        <p style="color:var(--subtext); margin-bottom:1.5rem;">
+          Семейная доска — это общее цифровое пространство, где каждый может добавить своё желание
+          или план. Все сразу видят изменения, а отметить выполненное можно в один клик.
+        </p>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:.75rem;">
+          <li style="display:flex; gap:.75rem; align-items:center; color:var(--subtext); font-size:.95rem;">
+            <span style="color:var(--green); font-size:1.1rem;">✓</span> Обновления видны всем мгновенно
+          </li>
+          <li style="display:flex; gap:.75rem; align-items:center; color:var(--subtext); font-size:.95rem;">
+            <span style="color:var(--green); font-size:1.1rem;">✓</span> Работает на телефоне и компьютере
+          </li>
+          <li style="display:flex; gap:.75rem; align-items:center; color:var(--subtext); font-size:.95rem;">
+            <span style="color:var(--green); font-size:1.1rem;">✓</span> Не нужно устанавливать приложение
+          </li>
+          <li style="display:flex; gap:.75rem; align-items:center; color:var(--subtext); font-size:.95rem;">
+            <span style="color:var(--green); font-size:1.1rem;">✓</span> Каждый член семьи — со своим аватаром
+          </li>
+        </ul>
+      </div>
+
+      <!-- Mockup -->
+      <div class="mockup">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+          </div>
+          <span>Семейная доска</span>
+          <span class="online-badge">онлайн</span>
+        </div>
+
+        <div class="entry">
+          <div class="entry-avatar">👩</div>
+          <div class="entry-body">
+            <div class="entry-name">Мама</div>
+            <div class="entry-text">Новые кроссовки для пробежки</div>
+          </div>
+          <span class="entry-tag tag-wish">хотелка</span>
+        </div>
+
+        <div class="entry">
+          <div class="entry-avatar">👨</div>
+          <div class="entry-body">
+            <div class="entry-name">Папа</div>
+            <div class="entry-text">Съездить на шашлыки в выходные</div>
+          </div>
+          <span class="entry-tag tag-plan">план</span>
+        </div>
+
+        <div class="entry" style="opacity:.6;">
+          <div class="entry-avatar">👧</div>
+          <div class="entry-body">
+            <div class="entry-name">Дочка</div>
+            <div class="entry-text" style="text-decoration:line-through;">Посмотреть новый мультик</div>
+          </div>
+          <span class="entry-tag tag-done">✓ готово</span>
+        </div>
+
+        <div class="entry">
+          <div class="entry-avatar">👦</div>
+          <div class="entry-body">
+            <div class="entry-name">Сын</div>
+            <div class="entry-text">Новая игра на день рождения</div>
+          </div>
+          <span class="entry-tag tag-wish">хотелка</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="container">
+    <div class="section-label">Возможности</div>
+    <h2>Всё, что нужно<br><span class="gradient-text">для семьи</span></h2>
+    <p class="section-desc">
+      Простой, но мощный инструмент без лишнего — только то, что действительно используется каждый день.
+    </p>
+    <div class="features-grid">
+      <div class="feature-card c-blue">
+        <span class="feature-icon">⚡</span>
+        <h3>Реальное время</h3>
+        <p>Любое изменение моментально появляется у всех членов семьи без перезагрузки страницы.</p>
+      </div>
+      <div class="feature-card c-pink">
+        <span class="feature-icon">👤</span>
+        <h3>Профили участников</h3>
+        <p>Каждый член семьи имеет уникальный emoji-аватар и цвет — легко понять, кто что добавил.</p>
+      </div>
+      <div class="feature-card c-green">
+        <span class="feature-icon">🏷️</span>
+        <h3>Хотелки и планы</h3>
+        <p>Разделение на категории помогает отличить мечты от конкретных задач и дел.</p>
+      </div>
+      <div class="feature-card c-purple">
+        <span class="feature-icon">🔍</span>
+        <h3>Умная фильтрация</h3>
+        <p>Смотри только хотелки, только планы или только выполненное — быстро и удобно.</p>
+      </div>
+      <div class="feature-card c-amber">
+        <span class="feature-icon">✅</span>
+        <h3>Отметить выполненным</h3>
+        <p>Один клик — и задача выполнена. Ошиблись? Легко отменить — история не теряется.</p>
+      </div>
+      <div class="feature-card c-red">
+        <span class="feature-icon">📱</span>
+        <h3>Адаптивный дизайн</h3>
+        <p>Отлично выглядит и работает как на большом мониторе, так и на маленьком смартфоне.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TECH ── -->
+<section id="tech">
+  <div class="container">
+    <div class="section-label">Технологии</div>
+    <h2>Простой стек —<br><span class="gradient-text">надёжный результат</span></h2>
+    <p class="section-desc">
+      Никаких сложных зависимостей и сборщиков. Один HTML-файл, который работает везде.
+    </p>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-logo">🌐</div>
+        <h3>Vanilla JS</h3>
+        <p>Чистый JavaScript без фреймворков</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo">🎨</div>
+        <h3>HTML + CSS</h3>
+        <p>Flexbox, Grid, анимации</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo">🔥</div>
+        <h3>Firebase RTDB</h3>
+        <p>Синхронизация в реальном времени</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo">☁️</div>
+        <h3>Нет бекенда</h3>
+        <p>Статический файл, нет сервера</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-logo">💾</div>
+        <h3>LocalStorage</h3>
+        <p>Fallback без интернета</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="container">
+    <div class="section-label">Как это работает</div>
+    <h2>Запустить за <span class="gradient-text">5 минут</span></h2>
+    <p class="section-desc">
+      Никакой регистрации, никаких магазинов приложений. Просто открой и пользуйся.
+    </p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Создай Firebase-проект</h3>
+          <p>Зайди на firebase.google.com, создай бесплатный проект и Realtime Database.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Вставь конфиг</h3>
+          <p>Скопируй ключи из Firebase и вставь в файл <code style="background:var(--card); padding:.1rem .35rem; border-radius:5px; font-size:.88rem;">index.html</code> — указано точное место.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Добавь членов семьи</h3>
+          <p>Настрой имена, emoji и цвета — по одному для каждого, кто будет пользоваться доской.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Поделись ссылкой</h3>
+          <p>Загрузи файл на GitHub Pages, Netlify или любой хостинг. Отправь ссылку семье — всё готово!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MEMBERS ── -->
+<section id="members">
+  <div class="container">
+    <div class="section-label">Участники</div>
+    <h2>Место для <span class="gradient-text">каждого</span></h2>
+    <p class="section-desc">
+      Каждый член семьи получает свой уникальный профиль — имя, emoji и цвет.
+      Можно добавлять и удалять участников в любой момент.
+    </p>
+    <div class="members-showcase">
+      <div class="member-card">
+        <div class="member-avatar" style="background:rgba(244,114,182,.15);">👩</div>
+        <h3>Мама</h3>
+        <p>Розовый цвет</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar" style="background:rgba(96,165,250,.15);">👨</div>
+        <h3>Папа</h3>
+        <p>Синий цвет</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar" style="background:rgba(52,211,153,.15);">👧</div>
+        <h3>Дочка</h3>
+        <p>Зелёный цвет</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar" style="background:rgba(167,139,250,.15);">👦</div>
+        <h3>Сын</h3>
+        <p>Фиолетовый цвет</p>
+      </div>
+      <div class="member-card" style="border-style:dashed; opacity:.5;">
+        <div class="member-avatar" style="background:rgba(255,255,255,.05); font-size:1.5rem;">＋</div>
+        <h3>Ваш участник</h3>
+        <p>Добавь сам</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section id="cta">
+  <div class="container">
+    <div class="section-label" style="justify-content:center;">Итог</div>
+    <h2>Начните пользоваться<br><span class="gradient-text">уже сегодня</span></h2>
+    <p>
+      Семейная доска — это маленькое приложение с большим смыслом.
+      Потому что самые важные планы — это семейные.
+    </p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <span class="btn btn-primary">🏠 Открыть приложение</span>
+      <span class="btn btn-secondary">💻 Смотреть код на GitHub</span>
+    </div>
+
+    <div class="cta-stack">
+      <div class="stat-block">
+        <div class="stat-num gradient-text">1</div>
+        <div class="stat-label">файл — всё приложение</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num gradient-text">0</div>
+        <div class="stat-label">зависимостей для установки</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num gradient-text">∞</div>
+        <div class="stat-label">членов семьи</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num gradient-text">⚡</div>
+        <div class="stat-label">обновления в реальном времени</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>Семейная доска — сделано с ❤️ для семьи &nbsp;·&nbsp; 2024</p>
+</footer>
+
+</body>
+</html>
